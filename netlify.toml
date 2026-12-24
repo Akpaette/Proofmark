@@ -1,11 +1,28 @@
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
+
+# Proofmark is a Vite single-page application.
+# Keep the build rooted at the repository root; publish only Vite's output.
 [build]
   command = "npm run build"
   publish = "dist"
 
+[build.environment]
+  NODE_VERSION = "20"
+  NPM_FLAGS = "--no-audit --no-fund"
+
+# Pull-request previews use the same validated build as production.
+[context.deploy-preview]
+  command = "npm run build"
+  publish = "dist"
+
+# Non-production branch deploys use the same output directory and build.
+[context.branch-deploy]
+  command = "npm run build"
+  publish = "dist"
+
+# React Router routes (including /r/:token and /p/:token) must resolve to
+# the SPA entry point. Netlify serves existing assets before applying this.
 [[redirects]]
   from = "/*"
   to = "/index.html"
   status = 200
-
-[build.environment]
-  NODE_VERSION = "20"
