@@ -35,7 +35,7 @@ export const LoginPage: React.FC = () => {
     if(setupError)throw setupError;
     await supabase.auth.updateUser({data:{pending_business:null}});
    }
-   navigate('/app/dashboard',{replace:true});
+   window.location.assign('/app/dashboard');
   }catch(err){setError(err instanceof Error?err.message:'Unable to sign in.');}
   finally{setLoading(false);}
  };
