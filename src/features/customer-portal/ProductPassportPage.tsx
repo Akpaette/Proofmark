@@ -7,7 +7,7 @@ interface PassportData{item:{product_name_snapshot:string;brand_snapshot:string|
 export const ProductPassportPage:React.FC=()=>{
  const {passportToken}=useParams<{passportToken:string}>();
  const [data,setData]=useState<PassportData|null>(null);const [loading,setLoading]=useState(true);const [error,setError]=useState<string|null>(null);
- useEffect(()=>{if(!passportToken)return;fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/public-receipt?passport=${encodeURIComponent(passportToken)}`)
+ useEffect(()=>{if(!passportToken)return;fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/public-receipt?passport=${encodeURIComponent(passportToken)}`,{headers:{apikey:import.meta.env.VITE_SUPABASE_ANON_KEY}})
   .then(async r=>{if(!r.ok)throw new Error('Product record not found.');return await r.json() as PassportData;})
   .then(setData).catch(e=>setError(e instanceof Error?e.message:'Unable to load product record.')).finally(()=>setLoading(false));},[passportToken]);
  if(loading)return <LoadingState label="Loading product record..."/>;
