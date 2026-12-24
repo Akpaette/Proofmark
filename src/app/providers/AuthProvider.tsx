@@ -12,8 +12,32 @@ interface AuthContextValue {
   refreshRetailer: () => Promise<void>;
   signOut: () => Promise<void>;
 }
-
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
+
+const mapBusiness = (row: any, role: string): Retailer => ({
+  id: row.id,
+  owner_id: row.created_by,
+  owner_name: row.owner_name ?? null,
+  business_name: row.display_name,
+  slug: row.slug,
+  category: row.category ?? 'General Retail',
+  country: row.country_code ?? 'NG',
+  address: row.address_line1,
+  email: row.email,
+  phone: row.phone ?? '',
+  logo_url: row.logo_path,
+  currency: row.currency_code ?? 'NGN',
+  tax_rate_percent: Number(row.tax_rate_percent ?? 0),
+  receipt_prefix: row.receipt_prefix ?? 'PM',
+  next_receipt_seq: Number(row.next_receipt_seq ?? 1),
+  receipt_footer_message: row.receipt_footer_message,
+  default_warranty_months: Number(row.default_warranty_months ?? 12),
+  subscription_plan: row.subscription_plan ?? 'free_trial',
+  account_status: row.status === 'suspended' ? 'suspended' : 'active',
+  terms_accepted_at: row.created_at,
+  member_role: role,
+  onboarding_completed: Boolean(row.onboarding_completed),
+});
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [session, setSession] = useState<Session | null>(null);
@@ -28,28 +52,35 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setLoading(false);
       return;
     }
-
     setLoading(true);
     try {
-      const { data: profileData } = await supabase.from('profiles').select('*').eq('id', activeUser.id).maybeSingle();
+      const [{ data: profileData, error: profileError }, { data: membership, error: membershipError }] = await Promise.all([
+        supabase.from('profiles').select('id, full_name, phone, avatar_path').eq('id', activeUser.id).maybeSingle(),
+        supabase.from('business_memberships')
+          .select('business_id, role, businesses(*)')
+          .eq('user_id', activeUser.id)
+          .eq('is_active', true)
+          .limit(1)
+          .maybeSingle(),
+      ]);
+      if (profileError) throw profileError;
+      if (membershipError) throw membershipError;
       setProfile((profileData as Profile | null) ?? null);
-
-      const { data: membership } = await supabase
-        .from('retailer_members')
-        .select('retailer_id, retailers(*)')
-        .eq('user_id', activeUser.id)
-        .limit(1)
-        .maybeSingle();
-
-      const joined = (membership as { retailers?: Retailer | Retailer[] | null } | null)?.retailers;
-      setRetailer(Array.isArray(joined) ? joined[0] ?? null : joined ?? null);
+      const business = (membership as any)?.businesses;
+      setRetailer(business ? mapBusiness(Array.isArray(business) ? business[0] : business, (membership as any).role) : null);
+    } catch (error) {
+      console.error('Unable to load Proofmark account context', error);
+      setProfile(null);
+      setRetailer(null);
     } finally {
       setLoading(false);
     }
   }, []);
 
   useEffect(() => {
+    let alive = true;
     supabase.auth.getSession().then(({ data }) => {
+      if (!alive) return;
       setSession(data.session);
       void loadAccountContext(data.session?.user ?? null);
     });
@@ -57,7 +88,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setSession(nextSession);
       void loadAccountContext(nextSession?.user ?? null);
     });
-    return () => sub.subscription.unsubscribe();
+    return () => { alive = false; sub.subscription.unsubscribe(); };
   }, [loadAccountContext]);
 
   const refreshRetailer = useCallback(async () => {
@@ -66,15 +97,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const signOut = useCallback(async () => {
     await supabase.auth.signOut();
+    setSession(null);
     setProfile(null);
     setRetailer(null);
   }, []);
 
-  return (
-    <AuthContext.Provider value={{ session, user: session?.user ?? null, profile, retailer, loading, refreshRetailer, signOut }}>
-      {children}
-    </AuthContext.Provider>
-  );
+  return <AuthContext.Provider value={{ session, user: session?.user ?? null, profile, retailer, loading, refreshRetailer, signOut }}>{children}</AuthContext.Provider>;
 };
 
 export const useAuth = (): AuthContextValue => {

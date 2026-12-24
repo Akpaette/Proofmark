@@ -10,6 +10,7 @@ import { CataloguePage } from '../features/catalogue/CataloguePage';
 import { NewSalePage } from '../features/checkout/NewSalePage';
 import { ScannerPage } from '../features/scanner/ScannerPage';
 import { PublicReceiptPage } from '../features/customer-portal/PublicReceiptPage';
+import { ProductPassportPage } from '../features/customer-portal/ProductPassportPage';
 
 const RequireRetailerAuth: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { user, loading } = useAuth();
@@ -25,6 +26,7 @@ export const AppRouter: React.FC = () => (
       <Route path="/register" element={<RegisterRetailerPage />} />
       <Route path="/scan" element={<ScannerPage />} />
       <Route path="/r/:publicToken" element={<PublicReceiptPage />} />
+      <Route path="/p/:passportToken" element={<ProductPassportPage />} />
       <Route path="/app/setup" element={<RequireRetailerAuth><BusinessSetupPage /></RequireRetailerAuth>} />
       <Route path="/app/dashboard" element={<RequireRetailerAuth><RetailerDashboardPage /></RequireRetailerAuth>} />
       <Route path="/app/catalogue" element={<RequireRetailerAuth><CataloguePage /></RequireRetailerAuth>} />

@@ -1,0 +1,55 @@
+
+alter table public.businesses
+ add column if not exists default_warranty_months integer not null default 12 check(default_warranty_months between 0 and 120);
+create or replace function public.update_business_setup(
+ p_business_id uuid,
+ p_display_name text,
+ p_owner_name text,
+ p_email text,
+ p_phone text,
+ p_address_line1 text,
+ p_category text,
+ p_currency_code text,
+ p_tax_rate_percent numeric,
+ p_receipt_prefix text,
+ p_default_warranty_months integer,
+ p_receipt_footer_message text
+) returns void
+language plpgsql
+security invoker
+set search_path = ''
+as $$
+begin
+ if not public.has_business_role(p_business_id, array['owner','admin']::public.business_role[]) then
+   raise exception 'Not authorised to update this business' using errcode='42501';
+ end if;
+ if nullif(trim(p_display_name),'') is null or position('@' in p_email) <= 1 then
+   raise exception 'A business name and valid email are required' using errcode='22023';
+ end if;
+ if p_currency_code !~ '^[A-Z]{3}$' or p_tax_rate_percent < 0 or p_tax_rate_percent > 100
+    or p_default_warranty_months < 0 or p_default_warranty_months > 120
+    or p_receipt_prefix !~ '^[A-Z]{2,6}$' then
+   raise exception 'Invalid business settings' using errcode='22023';
+ end if;
+ update public.businesses
+ set display_name=trim(p_display_name),
+     legal_name=trim(p_display_name),
+     owner_name=nullif(trim(p_owner_name),''),
+     email=lower(trim(p_email)),
+     phone=nullif(trim(coalesce(p_phone,'')),''),
+     address_line1=nullif(trim(coalesce(p_address_line1,'')),''),
+     category=nullif(trim(coalesce(p_category,'')),''),
+     currency_code=p_currency_code,
+     tax_rate_percent=p_tax_rate_percent,
+     receipt_prefix=p_receipt_prefix,
+     default_warranty_months=p_default_warranty_months,
+     default_warranty_days=p_default_warranty_months * 30,
+     receipt_footer_message=nullif(trim(coalesce(p_receipt_footer_message,'')),''),
+     onboarding_completed=true,
+     setup_completed_at=now(),
+     status='active',
+     updated_at=now()
+ where id=p_business_id;
+ if not found then raise exception 'Business not found'; end if;
+end; $$;
+

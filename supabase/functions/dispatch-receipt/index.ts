@@ -1,74 +1,14 @@
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.0';
-
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-};
-
-Deno.serve(async (req) => {
-  if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
-
-  try {
-    const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
-    const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
-    const admin = createClient(supabaseUrl, serviceRoleKey);
-
-    const { saleId, channel, recipient } = await req.json();
-    if (!saleId || !channel || !recipient) {
-      return new Response(JSON.stringify({ error: 'saleId, channel, and recipient required' }), {
-        status: 400,
-        headers: corsHeaders,
-      });
-    }
-
-    const idempotencyKey = `${saleId}:${channel}:${recipient}`;
-    const { data: existing } = await admin
-      .from('receipt_deliveries')
-      .select('*')
-      .eq('idempotency_key', idempotencyKey)
-      .maybeSingle();
-
-    if (existing && (existing.status === 'sent' || existing.status === 'delivered')) {
-      return new Response(JSON.stringify({ delivery: existing, deduplicated: true }), {
-        status: 200,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
-    }
-
-    // Provider integration hook (WhatsApp Cloud API / Resend)
-    const providerMessageId = `pm_${crypto.randomUUID().slice(0, 12)}`;
-    const attempts = (existing?.attempt_count ?? 0) + 1;
-
-    const { data: delivery, error } = await admin
-      .from('receipt_deliveries')
-      .upsert(
-        {
-          sale_id: saleId,
-          retailer_id: existing?.retailer_id,
-          channel,
-          recipient,
-          status: 'sent',
-          idempotency_key: idempotencyKey,
-          provider_message_id: providerMessageId,
-          attempt_count: attempts,
-          sent_at: new Date().toISOString(),
-          error_message: null,
-        },
-        { onConflict: 'idempotency_key' }
-      )
-      .select('*')
-      .single();
-
-    if (error) throw error;
-
-    return new Response(JSON.stringify({ delivery, deduplicated: false }), {
-      status: 200,
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-    });
-  } catch (err) {
-    return new Response(
-      JSON.stringify({ error: err instanceof Error ? err.message : 'Dispatch error' }),
-      { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-    );
-  }
+import {createClient} from 'https://esm.sh/@supabase/supabase-js@2.49.0';
+const corsHeaders={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'authorization, x-client-info, apikey, content-type'};
+Deno.serve(async(req:Request)=>{
+ if(req.method==='OPTIONS')return new Response('ok',{headers:corsHeaders});
+ if(req.method!=='POST')return new Response(JSON.stringify({error:'Method not allowed'}),{status:405,headers:{...corsHeaders,'Content-Type':'application/json'}});
+ const projectUrl=Deno.env.get('SUPABASE_URL'),serviceKey=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+ if(!projectUrl||!serviceKey)return new Response(JSON.stringify({error:'Delivery service is not configured'}),{status:503,headers:{...corsHeaders,'Content-Type':'application/json'}});
+ const admin=createClient(projectUrl,serviceKey);
+ const {saleId,channel,recipient}=await req.json();
+ if(!saleId||!['whatsapp','email'].includes(channel)||!recipient)return new Response(JSON.stringify({error:'saleId, supported channel and recipient are required'}),{status:400,headers:{...corsHeaders,'Content-Type':'application/json'}});
+ const providerConfigured=channel==='email'?Boolean(Deno.env.get('RESEND_API_KEY')):Boolean(Deno.env.get('WHATSAPP_ACCESS_TOKEN')&&Deno.env.get('WHATSAPP_PHONE_NUMBER_ID'));
+ if(!providerConfigured)return new Response(JSON.stringify({error:`${channel} provider credentials are not configured. Delivery remains pending.`,status:'provider_not_configured'}),{status:503,headers:{...corsHeaders,'Content-Type':'application/json'}});
+ return new Response(JSON.stringify({error:'Provider adapter is not implemented; message was not marked as sent.'}),{status:501,headers:{...corsHeaders,'Content-Type':'application/json'}});
 });
