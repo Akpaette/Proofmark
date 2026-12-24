@@ -13,6 +13,7 @@ export interface Profile {
 export interface Retailer {
  id: string;
  owner_id: string | null;
+ owner_name: string | null;
  business_name: string;
  slug: string;
  category: string;
