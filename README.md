@@ -2,34 +2,36 @@
 
 **Every Purchase. Properly Documented.**
 
-Proofmark is a mobile-first digital receipt and product-protection platform. Retailers record sales, issue digital receipts, and maintain product/warranty records. Customers can open receipts without installing an app.
+React + TypeScript + Vite frontend for Proofmark. The app is intended for deployment through GitHub and Netlify, with Supabase providing authentication, PostgreSQL, storage, and Edge Functions.
 
-## Stack
-- React 19, TypeScript, Vite, Tailwind CSS
-- Supabase Auth, PostgreSQL, Storage and Edge Functions
-- Netlify continuous deployment from GitHub
+## Local development
 
-## Development
-1. Use Node.js 20 or later.
-2. Copy `.env.example` to `.env` and configure the Supabase URL and publishable key.
+1. Install Node.js 20 or later.
+2. Copy `.env.example` to `.env` and set the Supabase project URL and publishable/anon key.
 3. Run `npm install`.
 4. Run `npm run dev`.
-5. Run `npm test` and `npm run build` before deploying.
+5. Run `npm test` and `npm run build` before deployment.
 
-## Netlify
-Build command: `npm run build`  
-Publish directory: `dist`
+## Netlify deployment
 
-Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in Netlify environment variables. Never expose a Supabase service-role key in browser code or any `VITE_` variable.
+The included `netlify.toml` configures `npm run build`, publishes `dist`, and rewrites SPA routes to `index.html`.
 
-## Database integration gate
-The Stitch export includes a standalone migration with a second `profiles` table and a separate retailer-membership model. The existing Supabase project already has `profiles`, `businesses`, `business_memberships`, and `business_invitations`. Do not apply the standalone migration unchanged. Reconcile the tenant model and RLS before enabling live registrations or sales.
+In Netlify, add these environment variables:
 
-## Security and release requirements
-- Enforce tenant isolation with PostgreSQL RLS.
-- Use unpredictable public receipt tokens and return only approved fields.
-- Keep receipts immutable; record refunds/cancellations separately.
-- Make receipt delivery idempotent and retryable without duplicating sales.
-- Verify cross-tenant access, checkout calculations, public-token security and delivery retries before launch.
+- `VITE_SUPABASE_URL`
+- `VITE_SUPABASE_ANON_KEY`
 
-The application is not production-ready until the database integration and acceptance tests pass.
+Connect the GitHub repository to Netlify and use the settings above. Do not add a Supabase service-role key to Netlify's `VITE_` variables or any browser-exposed environment variable.
+
+## Database integration status — migration required before launch
+
+The SQL file currently included under `supabase/migrations/` was generated for a standalone Proofmark database. The existing Proofmark Supabase project already has an earlier foundation containing `profiles`, `businesses`, `business_memberships`, and `business_invitations`. The included SQL also attempts to create `profiles` and introduces a separate `retailers` / `retailer_members` model. **Do not apply that initial migration to the existing project as-is.** It must first be reconciled with the existing business foundation, and the frontend/auth/Edge Functions must use one consistent tenant model.
+
+The current starter includes the retailer-oriented UI and Edge Function code, but it is not yet a production-ready or fully integrated deployment. In particular, verify schema compatibility, RLS, the warranty-claim endpoint, delivery provider configuration, and all acceptance tests before enabling live retailer registrations or sales.
+
+## Security notes
+
+- Never commit `.env` or service-role credentials.
+- Public receipt and product passport routes must expose only explicitly approved fields through server-side functions.
+- Retailer tenant isolation must be enforced by database RLS and verified with cross-tenant tests.
+- Receipt creation must remain atomic and idempotent; delivery failures must not roll back a saved sale.
