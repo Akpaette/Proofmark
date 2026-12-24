@@ -15,7 +15,7 @@ export const PublicReceiptPage:React.FC=()=>{
  useEffect(()=>{
   if(!publicToken)return;
   const base=import.meta.env.VITE_SUPABASE_URL;
-  fetch(`${base}/functions/v1/public-receipt?token=${encodeURIComponent(publicToken)}`)
+  fetch(`${base}/functions/v1/public-receipt?token=${encodeURIComponent(publicToken)}`, { headers: { apikey: import.meta.env.VITE_SUPABASE_ANON_KEY } })
    .then(async res=>{if(!res.ok)throw new Error('Receipt not found or unavailable.');return await res.json() as ReceiptPayload;})
    .then(setData).catch(err=>setError(err instanceof Error?err.message:'Unable to load receipt.')).finally(()=>setLoading(false));
  },[publicToken]);
