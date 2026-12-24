@@ -1,12 +1,11 @@
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { supabase } from '../../lib/supabase';
 import { registerRetailerSchema } from '../../lib/validation';
 import { ProofmarkLogo } from '../../components/brand/ProofmarkLogo';
 import { ErrorBanner, SuccessBanner } from '../../components/ui/StatePrimitives';
 
 export const RegisterRetailerPage: React.FC = () => {
- const navigate = useNavigate();
  const [form,setForm] = useState({businessName:'',ownerName:'',email:'',phone:'',country:'Nigeria',address:'',category:'Electronics & Appliances',password:'',acceptTerms:false});
  const [error,setError] = useState<string|null>(null);
  const [notice,setNotice] = useState<string|null>(null);
