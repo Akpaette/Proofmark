@@ -34,7 +34,7 @@ export const BusinessSetupPage: React.FC = () => {
   setSaving(true);
   try{
    const {error:saveError}=await supabase.rpc('update_business_setup',{
-    p_business_id:retailer.id,p_display_name:parsed.data.businessName,p_owner_name:retailer.business_name,
+    p_business_id:retailer.id,p_display_name:parsed.data.businessName,p_owner_name:retailer.owner_name ?? '',
     p_email:parsed.data.email,p_phone:parsed.data.phone,p_address_line1:parsed.data.address,
     p_category:retailer.category,p_currency_code:parsed.data.currency,p_tax_rate_percent:parsed.data.taxRatePercent,
     p_receipt_prefix:parsed.data.receiptPrefix,p_default_warranty_months:parsed.data.defaultWarrantyMonths,
