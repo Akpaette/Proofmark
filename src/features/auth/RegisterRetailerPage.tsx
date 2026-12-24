@@ -46,7 +46,7 @@ export const RegisterRetailerPage: React.FC = () => {
     p_receipt_footer_message:'Thank you for your purchase! Keep this digital receipt for warranty support.'
    });
    if(updateError) throw updateError;
-   navigate('/app/dashboard',{replace:true});
+   window.location.assign('/app/dashboard');
   }catch(err){setError(err instanceof Error?err.message:'Registration failed.');}
   finally{setSubmitting(false);}
  };
