@@ -11,11 +11,21 @@ import { NewSalePage } from '../features/checkout/NewSalePage';
 import { ScannerPage } from '../features/scanner/ScannerPage';
 import { PublicReceiptPage } from '../features/customer-portal/PublicReceiptPage';
 import { ProductPassportPage } from '../features/customer-portal/ProductPassportPage';
+import { AdminDashboardPage } from '../features/admin/AdminDashboardPage';
 
 const RequireRetailerAuth: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { user, loading } = useAuth();
   if (loading) return <LoadingState label="Checking session..." />;
   if (!user) return <Navigate to="/login" replace />;
+  if (user.app_metadata?.platform_role === 'admin') return <Navigate to="/admin" replace />;
+  return <>{children}</>;
+};
+
+const RequirePlatformAdmin: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const { user, loading } = useAuth();
+  if (loading) return <LoadingState label="Verifying administrator access..." />;
+  if (!user) return <Navigate to="/login" replace />;
+  if (user.app_metadata?.platform_role !== 'admin') return <Navigate to="/app/dashboard" replace />;
   return <>{children}</>;
 };
 
@@ -24,6 +34,7 @@ export const AppRouter: React.FC = () => (
     <Routes>
       <Route path="/login" element={<LoginPage />} />
       <Route path="/register" element={<RegisterRetailerPage />} />
+      <Route path="/admin" element={<RequirePlatformAdmin><AdminDashboardPage /></RequirePlatformAdmin>} />
       <Route path="/scan" element={<ScannerPage />} />
       <Route path="/r/:publicToken" element={<PublicReceiptPage />} />
       <Route path="/p/:passportToken" element={<ProductPassportPage />} />
