@@ -10,7 +10,7 @@ Deno.serve(async(req:Request)=>{
  if(!projectUrl||!key)return new Response(JSON.stringify({error:'Service unavailable'}),{status:503,headers});
  const admin=createClient(projectUrl,key);
  if(token){
-  const {data:sale,error}=await admin.from('sales').select('id,receipt_number,customer_name_snapshot,currency,subtotal_amount,discount_amount,tax_amount,total_amount,payment_method,payment_status,notes,issued_at,business_id').eq('public_token',token).maybeSingle();
+  const {data:sale,error}=await admin.from('sales').select('id,receipt_number,customer_name_snapshot,currency,subtotal_amount,discount_amount,tax_amount,total_amount,payment_method,payment_status,issued_at,business_id').eq('public_token',token).maybeSingle();
   if(error||!sale)return new Response(JSON.stringify({error:'Receipt not found'}),{status:404,headers});
   const [{data:business},{data:items},{data:adjustments}]=await Promise.all([
    admin.from('businesses').select('display_name,phone,email,address_line1,logo_path,receipt_footer_message').eq('id',sale.business_id).single(),
