@@ -56,13 +56,13 @@ export const RetailerDashboardPage: React.FC = () => {
 
       <main className="max-w-5xl mx-auto p-4 sm:p-6 space-y-6">
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <Link to="/app/sales/new" className="flex items-center justify-center gap-2 rounded-2xl bg-brand p-4 text-sm font-semibold text-white hover:bg-brand-hover shadow-card">
+          {retailer.member_role !== 'viewer' && <Link to="/app/sales/new" className="flex items-center justify-center gap-2 rounded-2xl bg-brand p-4 text-sm font-semibold text-white hover:bg-brand-hover shadow-card">
             <PlusCircle className="h-4 w-4" /> New Sale
           </Link>
           <Link to="/app/catalogue" className="flex items-center justify-center gap-2 rounded-2xl bg-white border border-slate-200 p-4 text-sm font-semibold text-surface-ink hover:bg-slate-50">
             <Package className="h-4 w-4 text-brand" /> Catalogue ({productCount})
           </Link>
-          <Link to="/app/setup" className="flex items-center justify-center gap-2 rounded-2xl bg-white border border-slate-200 p-4 text-sm font-semibold text-surface-ink hover:bg-slate-50">
+          {['owner','admin'].includes(retailer.member_role ?? '') && <Link to="/app/setup" className="flex items-center justify-center gap-2 rounded-2xl bg-white border border-slate-200 p-4 text-sm font-semibold text-surface-ink hover:bg-slate-50">
             <FileText className="h-4 w-4 text-brand" /> Business Setup
           </Link>
           <Link to="/scan" className="flex items-center justify-center gap-2 rounded-2xl bg-white border border-slate-200 p-4 text-sm font-semibold text-surface-ink hover:bg-slate-50">
