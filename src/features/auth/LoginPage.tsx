@@ -15,6 +15,10 @@ export const LoginPage: React.FC = () => {
    const {data,error:authError}=await supabase.auth.signInWithPassword({email,password});
    if(authError)throw authError;
    const user=data.user;
+   if(user.app_metadata?.platform_role==='admin'){
+    window.location.assign('/admin');
+    return;
+   }
    const {data:membership,error:membershipError}=await supabase.from('business_memberships').select('business_id').eq('user_id',user.id).eq('is_active',true).limit(1).maybeSingle();
    if(membershipError)throw membershipError;
    if(!membership){
