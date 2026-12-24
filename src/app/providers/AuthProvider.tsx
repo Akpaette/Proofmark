@@ -17,6 +17,7 @@ const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 const mapBusiness = (row: any, role: string): Retailer => ({
   id: row.id,
   owner_id: row.created_by,
+  owner_name: row.owner_name ?? null,
   business_name: row.display_name,
   slug: row.slug,
   category: row.category ?? 'General Retail',
