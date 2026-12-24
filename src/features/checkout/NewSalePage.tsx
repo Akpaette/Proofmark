@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Plus, Trash2 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
@@ -45,6 +45,7 @@ export const NewSalePage: React.FC = () => {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [resultToken, setResultToken] = useState<string | null>(null);
+  const requestKeyRef = useRef<string>(crypto.randomUUID());
 
   useEffect(() => {
     if (!retailer) return;
@@ -92,7 +93,8 @@ export const NewSalePage: React.FC = () => {
 
       const { data, error: fnErr } = await supabase.functions.invoke('create-sale', {
         body: {
-          retailerId: retailer.id,
+          businessId: retailer.id,
+          requestKey: requestKeyRef.current,
           customerName: customerName.trim(),
           customerWhatsapp: customerWhatsapp.trim() || null,
           customerEmail: customerEmail.trim() || null,
