@@ -23,7 +23,7 @@ export const CataloguePage: React.FC = () => {
     const { data, error: err } = await supabase
       .from('products')
       .select('*')
-      .eq('retailer_id', retailer.id)
+      .eq('business_id', retailer.id)
       .eq('is_archived', false)
       .order('created_at', { ascending: false });
     if (err) setError(err.message);
@@ -41,7 +41,7 @@ export const CataloguePage: React.FC = () => {
     setError(null);
     setNotice(null);
     const { error: insErr } = await supabase.from('products').insert({
-      retailer_id: retailer.id,
+      business_id: retailer.id,
       name: name.trim(),
       brand: brand.trim() || null,
       model: model.trim() || null,
