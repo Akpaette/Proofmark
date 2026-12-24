@@ -51,7 +51,7 @@ export const NewSalePage: React.FC = () => {
     supabase
       .from('products')
       .select('*')
-      .eq('retailer_id', retailer.id)
+      .eq('business_id', retailer.id)
       .eq('is_archived', false)
       .order('name')
       .then(({ data }) => setProducts((data as Product[]) ?? []));
