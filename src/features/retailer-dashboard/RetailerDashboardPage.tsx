@@ -27,8 +27,8 @@ export const RetailerDashboardPage: React.FC = () => {
     if (!retailer) return;
     setLoading(true);
     Promise.all([
-      supabase.from('sales').select('id, receipt_number, customer_name_snapshot, total_amount, currency, public_token, issued_at').eq('retailer_id', retailer.id).order('issued_at', { ascending: false }).limit(10),
-      supabase.from('products').select('id', { count: 'exact', head: true }).eq('retailer_id', retailer.id).eq('is_archived', false),
+      supabase.from('sales').select('id, receipt_number, customer_name_snapshot, total_amount, currency, public_token, issued_at').eq('business_id', retailer.id).order('issued_at', { ascending: false }).limit(10),
+      supabase.from('products').select('id', { count: 'exact', head: true }).eq('business_id', retailer.id).eq('is_archived', false),
     ]).then(([salesRes, prodRes]) => {
       setSales((salesRes.data as SaleRow[]) ?? []);
       setProductCount(prodRes.count ?? 0);
