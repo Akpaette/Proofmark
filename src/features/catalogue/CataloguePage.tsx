@@ -69,14 +69,14 @@ export const CataloguePage: React.FC = () => {
       {error && <ErrorBanner message={error} />}
       {notice && <SuccessBanner message={notice} />}
 
-      <form onSubmit={handleAdd} className="rounded-2xl bg-white border border-slate-200/80 shadow-card p-4 grid grid-cols-1 sm:grid-cols-5 gap-3">
+      {['owner','admin','manager'].includes(retailer.member_role ?? '') && <form onSubmit={handleAdd} className="rounded-2xl bg-white border border-slate-200/80 shadow-card p-4 grid grid-cols-1 sm:grid-cols-5 gap-3">
         <input type="text" required placeholder="Product name" value={name} onChange={(e) => setName(e.target.value)} className="rounded-xl border border-slate-300 px-3 py-2 text-sm sm:col-span-2" />
         <input type="text" placeholder="Brand" value={brand} onChange={(e) => setBrand(e.target.value)} className="rounded-xl border border-slate-300 px-3 py-2 text-sm" />
         <input type="text" placeholder="Model" value={model} onChange={(e) => setModel(e.target.value)} className="rounded-xl border border-slate-300 px-3 py-2 text-sm" />
         <input type="number" required min={0} step="0.01" placeholder="Price" value={price} onChange={(e) => setPrice(e.target.value)} className="rounded-xl border border-slate-300 px-3 py-2 text-sm" />
         <input type="number" min={0} max={120} placeholder="Warranty months" value={warrantyMonths} onChange={(e) => setWarrantyMonths(e.target.value)} className="rounded-xl border border-slate-300 px-3 py-2 text-sm" />
         <button type="submit" className="rounded-xl bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-hover">Add Product</button>
-      </form>
+      </form>}
 
       {loading ? (
         <LoadingState label="Loading products..." />
