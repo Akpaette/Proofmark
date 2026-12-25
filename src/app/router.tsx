@@ -14,10 +14,12 @@ import { ProductPassportPage } from '../features/customer-portal/ProductPassport
 import { AdminDashboardPage } from '../features/admin/AdminDashboardPage';
 
 const RequireRetailerAuth: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { user, loading } = useAuth();
+  const { user, retailer, loading } = useAuth();
   if (loading) return <LoadingState label="Checking session..." />;
   if (!user) return <Navigate to="/login" replace />;
-  if (user.app_metadata?.platform_role === 'admin') return <Navigate to="/admin" replace />;
+  // Platform administrators may also own a retailer account. Do not block
+  // retailer routes when an active business membership is present.
+  if (!retailer) return <Navigate to="/admin" replace />;
   return <>{children}</>;
 };
 
