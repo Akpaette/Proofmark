@@ -32,7 +32,7 @@ const RequirePlatformAdmin: React.FC<{ children: React.ReactNode }> = ({ childre
 };
 
 export const AppRouter: React.FC = () => (
-  <BrowserRouter>
+  <BrowserRouter basename={import.meta.env.BASE_URL}>
     <Routes>
       <Route path="/login" element={<LoginPage />} />
       <Route path="/register" element={<RegisterRetailerPage />} />
