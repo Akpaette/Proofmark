@@ -46,7 +46,17 @@ export const RegisterRetailerPage: React.FC = () => {
    });
    if(updateError) throw updateError;
    window.location.assign('/app/dashboard');
-  }catch(err){setError(err instanceof Error?err.message:'Registration failed.');}
+  }catch(err){
+   const authError=err as {message?:string;code?:string;status?:number};
+   const message=(authError?.message ?? '').toLowerCase();
+   if(authError?.code==='over_email_send_rate_limit'||message.includes('email rate limit exceeded')){
+    setError('We cannot send your verification email right now because Proofmark’s email provider has reached its sending limit. Please do not keep retrying. Try again later, or contact Proofmark support while we configure dedicated email delivery.');
+   }else if(authError?.code==='email_address_not_authorized'||message.includes('email address not authorized')){
+    setError('Proofmark’s current email service cannot send to this address yet. Dedicated email delivery needs to be configured before public retailer registration can work reliably.');
+   }else{
+    setError(err instanceof Error?err.message:'Registration failed. Please check your details and try again.');
+   }
+  }
   finally{setSubmitting(false);}
  };
 
